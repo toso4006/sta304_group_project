@@ -1,0 +1,26 @@
+Total: 7 / 7
+
+AI DISCLOSURE
+I used an AI tool (Claude) to help turn my spoken and typed notes into more detailed written feedback. I did not upload your project, your code, or any part of your app into an LLM. The AI only expanded and clarified my own comments so I could return faster and more detailed feedback. The marks and the judgments behind them are mine.
+
+
+RUBRIC BREAKDOWN
+
+Deployment & Accessibility (1 / 1)
+
+Interactive Plots (2.5 / 2.5)
+
+Filtering & Display Controls (1.5 / 1.5)
+
+Interpretation of Results (1 / 1)
+
+Organization & Usability (1 / 1)
+
+
+COMMENTS
+
+1. Styling
+Why not use built-in themes from Shiny packages instead of customized CSS? In Shiny, custom CSS is a lot harder to get right than a package with built-in themes. A few options would have gotten you a polished look with much less code, such as bslib (bs_theme with a bootswatch theme), shinythemes, shinydashboard, shinyWidgets, thematic and fresh. I did not take marks off for this.
+
+2. Observational study statement
+Instead of "These observational responses describe associations and do not establish effects of changing caffeine intake," I probably would have just mentioned under "Participants and collection" that you had an observational study. That already tells the reader the results are associations, so the sentence does not need to be repeated.
