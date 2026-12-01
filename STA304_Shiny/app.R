@@ -1,6 +1,8 @@
 # STA304: Daily caffeinated drinks and lecture concentration
 # Run this file with RStudio's Run App button, or shiny::runApp().
 # All analyses use the same filtered data; axis zoom never removes observations.
+# Page styling uses bslib card components and the built-in Flatly theme.
+# Keep this file beside the original survey_clean.csv; rename to app.R for deployment.
 library(shiny)
 library(bslib)
 library(ggplot2)
@@ -89,70 +91,62 @@ plot_theme <- function() {
 empty_plot <- function(message) {
   ggplot() + annotate("text", x = 0, y = 0, label = message, size = 4, colour = "#576A73") + theme_void()
 }
+# Built-in components inherit the Bootstrap/Bootswatch theme without custom CSS.
 panel <- function(title, ..., class = NULL) {
-  tags$section(class = paste("app-panel", class), tags$h3(title), ...)
+  bslib::card(
+    bslib::card_header(tags$h3(class = "h5 mb-0", title)),
+    ..., class = paste("mb-4", class), fill = FALSE
+  )
 }
-note <- function(...) tags$div(class = "reading-note", ...)
-
-css <- "
-:root{--ink:#192f3a;--muted:#586b73;--teal:#236b79;--paper:#f5f3ed;--line:#dfe5e3}
-body{background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:15px}
-.container-fluid{max-width:1510px;padding:0 30px 30px}.masthead{display:flex;align-items:center;justify-content:space-between;padding:24px 0;border-bottom:1px solid #d8dfdc;gap:20px}
-.brand{font-size:19px;font-weight:750;letter-spacing:-.6px}.brand-mark{display:inline-block;background:var(--teal);color:#fff;border-radius:9px;padding:7px 10px;margin-right:9px;font-size:14px;letter-spacing:0}
-.eyebrow{text-transform:uppercase;letter-spacing:1.8px;font-size:11px;font-weight:700;color:var(--teal)}
-.course-tag{color:var(--muted);font-size:12px}.hero{padding:31px 0 24px;max-width:920px}.hero h1{font-size:clamp(30px,3.1vw,43px);font-weight:700;letter-spacing:-1.4px;line-height:1.12;margin:8px 0 12px}.hero p{color:var(--muted);font-size:16px;line-height:1.6;max-width:780px}
-.shiny-input-container:not(.shiny-input-container-inline){width:100%}.sidebar-box{background:#eaf0ed;border:1px solid #dbe3df;border-radius:15px;padding:22px 20px;margin-bottom:20px}.sidebar-box h2{font-size:17px;margin:0 0 7px;font-weight:700}.sidebar-box .help-block{font-size:12px;color:#52666e;line-height:1.6}.sidebar-box .form-group{margin-bottom:23px}.sidebar-box label{font-size:13px;font-weight:600}.sidebar-box hr{border-color:#b6c7c0;margin:22px 0}.sidebar-box .btn{width:100%;font-size:13px}.side-small{font-size:12px;color:#52666e;line-height:1.65}.app-panel{background:white;border:1px solid var(--line);border-radius:14px;padding:23px 24px;margin-bottom:18px;box-shadow:0 2px 3px #192f3a03}.app-panel h3{font-size:19px;font-weight:650;margin:0 0 17px;letter-spacing:-.3px}.app-panel h4{font-size:15px;font-weight:650;margin-top:20px}.app-panel p{line-height:1.7}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 20px}.metric{background:white;border:1px solid var(--line);border-radius:12px;padding:16px 20px}.metric-label{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}.metric-value{font-size:29px;line-height:1.3;font-weight:650;letter-spacing:-.8px;margin:4px 0}.metric-detail{font-size:12px;color:var(--muted)}.nav-tabs{border-bottom:1px solid #ccd6d1;margin-bottom:20px;gap:5px}.nav-tabs .nav-link{color:#52666e;border:0;padding:12px 15px;font-size:14px;background:transparent}.nav-tabs .nav-link.active{border-bottom:3px solid var(--teal);background:transparent;color:var(--teal);font-weight:650}.reading-note{background:#edf4f3;border-left:3px solid #39818b;padding:14px 17px;border-radius:0 7px 7px 0;font-size:14px;line-height:1.75;margin-top:10px}.reading-note p:last-child{margin-bottom:0}.control-row{background:#f7f9f8;padding:14px 15px 0;border-radius:9px;margin:0 0 9px}.subtle{font-size:12px;color:var(--muted);line-height:1.65}.filter-status{font-size:12px;color:var(--muted);margin:0 0 13px}.empty-selection{padding:10px 14px;background:#fff1e8;border-radius:8px;margin-bottom:14px;color:#844527}.about-list dt{font-size:13px;color:var(--teal);margin-top:14px}.about-list dd{line-height:1.7;margin-top:3px}.table{font-size:13px}.table th{font-weight:650;color:#37535b}.btn-default,.btn-light{background:#fff;border-color:#b8c9c3}.footer{font-size:11px;color:var(--muted);border-top:1px solid #d8dfdc;padding-top:17px;margin-top:20px}.shiny-output-error-validation{color:#6c6245;background:#faf6ed;padding:20px;border-radius:8px}.irs--shiny .irs-bar,.irs--shiny .irs-single,.irs--shiny .irs-from,.irs--shiny .irs-to{background:var(--teal);border-color:var(--teal)}
-@media(max-width:767px){.container-fluid{padding:0 16px 24px}.masthead{padding:17px 0}.course-tag{display:none}.hero{padding-top:22px}.hero h1{letter-spacing:-1px}.metrics{gap:8px}.metric{padding:12px}.metric-value{font-size:24px}.app-panel{padding:17px 14px}.nav-tabs .nav-link{padding:10px;font-size:12px}.sidebar-box{padding:17px}.plot-controls{margin-top:12px}}
-"
+note <- function(...) tags$div(class = "alert alert-info mt-3", role = "note", ...)
 
 ui <- fluidPage(
-  theme = bs_theme(version = 5, bg = "#f5f3ed", fg = "#192f3a", primary = "#236b79",
-                   base_font = font_collection("system-ui", "sans-serif")),
+  theme = bs_theme(version = 5, bootswatch = "flatly"),
   title = "Caffeinated Drinks & Lecture Concentration | STA304",
-  tags$head(tags$style(HTML(css)), tags$meta(name = "description",
+  tags$head(tags$meta(name = "description",
     content = "Explore 64 STA304H5 student responses on daily caffeinated drink consumption and self-reported lecture concentration, including analyses adjusted for sleep and stress.")),
-  tags$header(class = "masthead", tags$div(class = "brand", tags$span(class = "brand-mark", "STA304"), "Interactive survey results"),
-    tags$div(class = "course-tag", "University of Toronto / Fall 2026")),
-  tags$section(class = "hero",
+  tags$header(class = "d-flex flex-wrap align-items-center justify-content-between gap-3 border-bottom py-3 mb-3", tags$div(class = "h5 mb-0", tags$span(class = "badge bg-primary me-2", "STA304"), "Interactive survey results"),
+    tags$div(class = "small text-muted", "University of Toronto / Fall 2026")),
+  tags$section(class = "py-4",
     tags$h1("Daily Caffeinated Drinks and Lecture Concentration"),
     tags$p("Is daily caffeinated drink consumption associated with self-reported lecture concentration? Explore this relationship, then see the results after accounting for sleep duration and stress."),
-    tags$p(class = "subtle", "All measures refer to the previous seven days. One drink serving is 250 mL. Use the filters and tabs below to explore the data and analysis.")),
+    tags$p(class = "small text-muted", "All measures refer to the previous seven days. One drink serving is 250 mL. Use the filters and tabs below to explore the data and analysis.")),
   fluidRow(
-    column(3, tags$aside(class = "sidebar-box", tags$h2("Choose your sample"),
-      tags$p(class = "side-small", "These filters update every chart, result and data table."),
+    column(3, tags$aside(class = "bg-light border rounded p-3 mb-4", tags$h2(class = "h5", "Choose your sample"),
+      tags$p(class = "small text-muted", "These filters update every chart, result and data table."),
       checkboxGroupInput("sections", "Lecture section", choices = levels(survey$Section), selected = levels(survey$Section)),
       sliderInput("sleep_filter", "Sleep (hours/day)", min = min(survey$Sleeping_hour), max = max(survey$Sleeping_hour),
         value = range(survey$Sleeping_hour), step = 0.1, ticks = FALSE),
       sliderInput("stress_filter", "Stress (0-10)", min = 0, max = 10, value = c(0, 10), step = 1, ticks = FALSE),
       checkboxInput("omit_max", "Exclude the 20-serving response", FALSE),
-      tags$p(class = "side-small", "Optional sensitivity check. The default includes all responses."),
-      actionButton("reset_filters", "Reset sample filters", class = "btn-default"),
-      tags$hr(), tags$h2("Chart appearance"),
+      tags$p(class = "small text-muted", "Optional sensitivity check. The default includes all responses."),
+      actionButton("reset_filters", "Reset sample filters", class = "btn-outline-primary"),
+      tags$hr(), tags$h2(class = "h5", "Chart appearance"),
       selectInput("palette", "Colour palette", choices = c("Coastal teal & clay" = "ocean",
-        "Colour-blind-friendly blue & orange" = "accessible", "Plum & forest" = "plum")),
-      tags$p(class = "side-small", "Change variables and axis ranges within each chart. Axis ranges only zoom the view; they do not change the analysis sample."),
-      tags$hr(), tags$div(class = "eyebrow", "Read the units"),
-      tags$p(class = "side-small", "1 serving = 250 mL. Drinks measure beverage volume, not caffeine dose in milligrams. Responses describe the previous seven days."))),
+        "Colour-blind-friendly blue & orange" = "accessible", "Plum & forest" = "plum"), width = "100%"),
+      tags$p(class = "small text-muted", "Change variables and axis ranges within each chart. Axis ranges only zoom the view; they do not change the analysis sample."),
+      tags$hr(), tags$div(class = "small fw-bold text-primary text-uppercase", "Read the units"),
+      tags$p(class = "small text-muted", "1 serving = 250 mL. Drinks measure beverage volume, not caffeine dose in milligrams. Responses describe the previous seven days."))),
     column(9,
-      uiOutput("sample_warning"), uiOutput("metrics"), textOutput("filter_status", container = function(...) tags$p(class = "filter-status", ...)),
+      uiOutput("sample_warning"), uiOutput("metrics"), textOutput("filter_status", container = function(...) tags$p(class = "small text-muted mb-3", ...)),
       tabsetPanel(id = "view", type = "tabs",
         tabPanel("Distributions", value = "distributions",
           panel("01 / What does the sample look like?",
-            tags$div(class = "control-row", fluidRow(
-              column(7, selectInput("dist_var", "Variable", variable_choices, selected = "Caffeine_consumption")),
-              column(5, selectInput("dist_type", "Display", c("Histogram" = "hist", "Compare lecture sections" = "section"))))),
+            tags$div(class = "bg-light rounded p-3 mb-3", fluidRow(
+              column(7, selectInput("dist_var", "Variable", variable_choices, selected = "Caffeine_consumption", width = "100%")),
+              column(5, selectInput("dist_type", "Display", c("Histogram" = "hist", "Compare lecture sections" = "section"), width = "100%")))),
             conditionalPanel("input.dist_type == 'hist'", sliderInput("bins", "Number of histogram bins", 4, 24, 12, step = 1)),
             plotOutput("distribution_plot", height = "350px"),
             uiOutput("dist_axis"), note(uiOutput("distribution_reading"))),
-          panel("Summary of the selected responses", tags$p(class = "subtle", "SD describes spread around the mean. IQR covers the middle half of responses. All values use the current sample filters."),
+          panel("Summary of the selected responses", tags$p(class = "small text-muted", "SD describes spread around the mean. IQR covers the middle half of responses. All values use the current sample filters."),
             DTOutput("summary_table")),
           panel("Lecture-section composition", tableOutput("section_table"), uiOutput("section_reading"))),
         tabPanel("Relationships", value = "relationships",
           panel("02 / What moves with concentration?",
-            tags$p(class = "subtle", "Start with total caffeinated drinks and concentration, or choose another pair to explore."),
-            tags$div(class = "control-row", fluidRow(
-              column(6, selectInput("x_var", "Horizontal variable", variable_choices, "Caffeine_consumption")),
-              column(6, selectInput("y_var", "Vertical variable", variable_choices, "Concentration")))),
+            tags$p(class = "small text-muted", "Start with total caffeinated drinks and concentration, or choose another pair to explore."),
+            tags$div(class = "bg-light rounded p-3 mb-3", fluidRow(
+              column(6, selectInput("x_var", "Horizontal variable", variable_choices, "Caffeine_consumption", width = "100%")),
+              column(6, selectInput("y_var", "Vertical variable", variable_choices, "Concentration", width = "100%")))),
             checkboxInput("show_fit", "Show the unadjusted fitted line", TRUE),
             plotOutput("relationship_plot", height = "380px"),
             uiOutput("relationship_axes"), note(uiOutput("pearson_reading")),
@@ -162,31 +156,31 @@ ui <- fluidPage(
         tabPanel("Adjusted model", value = "model",
           panel("03 / Does the relationship remain after adjustment?",
             tags$p("This model compares concentration with daily caffeinated drinks while accounting for sleep duration and stress. All three predictors stay in the model."),
-            tags$p(class = "subtle", "Concentration = intercept + drinks + sleep + stress. Recalculated for the current sample filters."),
+            tags$p(class = "small text-muted", "Concentration = intercept + drinks + sleep + stress. Recalculated for the current sample filters."),
             note(uiOutput("model_reading")), tableOutput("model_table"),
             selectInput("model_view", "Model chart", choices = c("Predictor estimates & 95% intervals" = "coefficients",
-              "Residuals versus fitted" = "residuals", "Normal Q-Q" = "qq", "Scale-location" = "scale", "Residuals versus leverage" = "leverage")),
+              "Residuals versus fitted" = "residuals", "Normal Q-Q" = "qq", "Scale-location" = "scale", "Residuals versus leverage" = "leverage"), width = "100%"),
             plotOutput("model_plot", height = "350px"),
             uiOutput("diagnostic_reading"),
-            tags$p(class = "subtle", "The optional exclusion in the sidebar removes only the original 20-serving response. It is a sensitivity comparison, not an automatic data-cleaning rule."))),
+            tags$p(class = "small text-muted", "The optional exclusion in the sidebar removes only the original 20-serving response. It is a sensitivity comparison, not an automatic data-cleaning rule."))),
         tabPanel("Data", value = "data",
           panel("Explore the selected responses", tags$p("Search a value or sort a column to inspect the current sample. Course-specific student IDs are excluded."),
-            tags$p(class = "subtle", "Table search only changes the rows displayed here. Use the sidebar to change the sample used in charts and tests."),
-            DTOutput("response_table"), downloadButton("download_data", "Download selected responses", class = "btn-default"))),
+            tags$p(class = "small text-muted", "Table search only changes the rows displayed here. Use the sidebar to change the sample used in charts and tests."),
+            DTOutput("response_table"), downloadButton("download_data", "Download selected responses", class = "btn-outline-primary"))),
         tabPanel("About", value = "about",
           panel("About this study",
-            tags$dl(class = "about-list",
+            tags$dl(class = "mb-0",
               tags$dt("Research questions"), tags$dd("Is daily caffeinated drink consumption associated with self-reported lecture concentration? What is the association after accounting for sleep duration and stress?"),
-              tags$dt("Participants and collection"), tags$dd("The supplied dataset contains 64 STA304H5 student responses from Fall 2026, across LEC0101 and LEC0102. The questionnaire asked about the previous seven days. The target population in our proposal was Fall 2026 STA304H5 students."),
+              tags$dt("Participants and collection"), tags$dd("This was an observational study. The supplied dataset contains 64 STA304H5 student responses from Fall 2026, across LEC0101 and LEC0102. The questionnaire asked about the previous seven days. The target population in our proposal was Fall 2026 STA304H5 students."),
               tags$dt("Sampling context"), tags$dd("Our proposal planned stratification by lecture section and a Google Form shared through Piazza with voluntary participation. The supplied response file alone does not verify that the planned random selection was carried out. These displays are unweighted summaries of respondents, rather than design-weighted population estimates."),
               tags$dt("What was measured"), tags$dd("Coffee, tea, energy drinks and other caffeinated drinks are daily averages in 250 mL servings. Their sum is total caffeinated drinks. Concentration runs from 0 (not able to concentrate) to 10 (fully able); stress runs from 0 (no stress) to 10 (extreme stress). Sleep is hours/day. Lectures attended is a count over seven days."),
               tags$dt("Data preparation"), tags$dd("The total agrees with the sum of the four drink components in all 64 records. Analytic values are complete; no values were imputed or edited. All records are included by default. Student IDs were removed from the website's CSV before packaging."),
               tags$dt("Analysis and interpretation"), tags$dd("The app retains the EDA's Pearson correlation and multiple linear regression with drinks, sleep and stress. Filters define a new analysis subset; all estimates and interpretations are recomputed. Zooming an axis only changes the view. Repeated exploratory filtering is not a prespecified confirmatory test."),
-              tags$dt("Limits"), tags$dd("Drink volume does not identify caffeine dose: equal servings can contain different amounts of caffeine. Concentration and stress are self-reported ratings, treated as approximately interval-scaled. Model diagnostics in the Adjusted model tab help assess linearity, equal variance and residual normality. These observational responses describe associations and do not establish effects of changing caffeine intake."),
+              tags$dt("Limits"), tags$dd("Drink volume does not identify caffeine dose: equal servings can contain different amounts of caffeine. Concentration and stress are self-reported ratings, treated as approximately interval-scaled. Model diagnostics in the Adjusted model tab help assess linearity, equal variance and residual normality."),
               tags$dt("Group members"), tags$dd("Hao Chen, Haojie Wang, Qianshu Wang, Zhiyi Song")),
-            tags$p(class = "subtle", "Definitions follow our survey codebook. Methods and starting analyses follow our revised STA304 EDA.")))
+            tags$p(class = "small text-muted", "Definitions follow our survey codebook. Methods and starting analyses follow our revised STA304 EDA.")))
       ),
-      tags$footer(class = "footer", "Contributed by Hao Chen, Haojie Wang, Qianshu Wang, Zhiyi Song")
+      tags$footer(class = "small text-muted border-top pt-3 mt-4 mb-3", "Contributed by Hao Chen, Haojie Wang, Qianshu Wang, Zhiyi Song")
     )
   )
 )
@@ -207,7 +201,7 @@ server <- function(input, output, session) {
     updateCheckboxInput(session, "omit_max", value = FALSE)
   })
   output$sample_warning <- renderUI({
-    if (nrow(filtered()) == 0L) tags$div(class = "empty-selection", "No responses match these filters. Broaden a range or select a lecture section.")
+    if (nrow(filtered()) == 0L) tags$div(class = "alert alert-warning mb-3", "No responses match these filters. Broaden a range or select a lecture section.")
   })
   output$filter_status <- renderText({
     paste0("Current sample: ", paste(input$sections, collapse = " + "), " | Sleep ",
@@ -217,9 +211,14 @@ server <- function(input, output, session) {
   })
   output$metrics <- renderUI({
     d <- filtered()
-    metric <- function(title, value, detail) tags$div(class = "metric", tags$div(class = "metric-label", title),
-      tags$div(class = "metric-value", value), tags$div(class = "metric-detail", detail))
-    tags$div(class = "metrics",
+    metric <- function(title, value, detail) bslib::card(
+      bslib::card_body(
+        tags$p(class = "small text-muted mb-2", title),
+        tags$p(class = "h3 mb-2", value),
+        tags$p(class = "small text-muted mb-0", detail)
+      ), fill = FALSE
+    )
+    bslib::layout_columns(col_widths = c(4, 4, 4), class = "mb-3", fill = FALSE,
       metric("Selected responses", nrow(d), paste0("of ", nrow(survey), " collected")),
       metric("Average caffeinated drinks", if (nrow(d)) fmt(mean(d$Caffeine_consumption)) else "--", "250 mL servings / day"),
       metric("Average lecture concentration", if (nrow(d)) fmt(mean(d$Concentration)) else "--", "self-reported / 10"))
@@ -280,7 +279,7 @@ server <- function(input, output, session) {
   output$section_reading <- renderUI({
     d <- filtered(); if (!nrow(d)) return(tags$p("No responses are selected."))
     counts <- table(d$Section)
-    tags$p(class = "subtle", paste0("Of the ", nrow(d), " selected responses, ", counts[1],
+    tags$p(class = "small text-muted", paste0("Of the ", nrow(d), " selected responses, ", counts[1],
       " are from LEC0101 and ", counts[2], " from LEC0102. Percentages use the selected responses as the denominator."))
   })
   output$relationship_axes <- renderUI({
